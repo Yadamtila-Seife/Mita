@@ -1,16 +1,5 @@
 """
-School Management System  (reviewed + extended version)
--------------------------------------------------------
-GUI application built with Python + CustomTkinter.
-
-Modules (tabs):  Students | Teachers | Staff | Courses | Enrollment | Timetable |
-                 Attendance | Results | Dashboard      (login required)
-
-Widgets used : Entry, ComboBox, Buttons, Treeview, Frames + Grid layout
-Database     : local SQLite file (school_system.db) so records persist.
-
-Run          : python school_management_system.py
-Install      : pip install customtkinter
+School Management System
 """
 import csv
 import hashlib
@@ -51,11 +40,9 @@ LETTER_GRADES = ["A", "B", "C", "D", "F"]
 
 ESC = " ESCAPE '\\'"
 
-
 def like_escape(text):
     """Escape the special characters of an SQL LIKE pattern."""
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-
 
 def field(key, label, kind="entry", check="text", hint="", values=None,
           width=100, lo=None, hi=None, search=True, empty_msg=None,
@@ -69,9 +56,7 @@ def field(key, label, kind="entry", check="text", hint="", values=None,
                 values=values, width=width, lo=lo, hi=hi, search=search,
                 empty_msg=empty_msg, required=required)
 
-
 def letter_grade(score):
-    """Convert a numeric score (0-100) to a letter grade."""
     if score >= 90:
         return "A"
     if score >= 80:
@@ -83,7 +68,6 @@ def letter_grade(score):
     return "F"
 
 def hash_password(password, salt=None):
-    """Return (salt_hex, hash_hex) using PBKDF2-SHA256 (never store plain text)."""
     salt = salt or os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 200_000)
     return salt.hex(), digest.hex()
@@ -99,23 +83,19 @@ def ensure_users_table(conn):
     conn.commit()
 
 def teacher_choices(conn):
-    """Teachers shown in the Courses ComboBox, e.g. 'T001 - Abebe Kebede'."""
     rows = conn.execute("SELECT id, name FROM teachers ORDER BY id").fetchall()
     return [f"{i} - {n}" for i, n in rows]
 
 def student_choices(conn):
-    """Students shown in the Attendance / Results ComboBoxes."""
     rows = conn.execute("SELECT id, name FROM students ORDER BY id").fetchall()
     return [f"{i} - {n}" for i, n in rows]
 
 def course_choices(conn):
-    """Courses shown in the Results ComboBox, e.g. 'C001 - Mathematics (Grade 9)'."""
     rows = conn.execute(
         "SELECT id, name, class_name FROM courses ORDER BY id").fetchall()
     return [f"{i} - {n} ({c})" for i, n, c in rows]
 
 def teacher_delete_guard(conn, teacher_id):
-    """A teacher who is assigned to courses cannot be deleted."""
     n = conn.execute("SELECT COUNT(*) FROM courses WHERE teacher LIKE ?" + ESC,
                      (like_escape(teacher_id) + " - %",)).fetchone()[0]
     if n:
@@ -123,16 +103,12 @@ def teacher_delete_guard(conn, teacher_id):
                 "Reassign or delete those courses first.")
     return None
 
-
 def teacher_after_update(conn, data):
-    """Keep the Courses table in sync when a teacher's name changes."""
     conn.execute("UPDATE courses SET teacher=? WHERE teacher LIKE ?" + ESC,
                  (f"{data['id']} - {data['name']}",
                   like_escape(data["id"]) + " - %"))
 
-
 def student_after_update(conn, data):
-    """Keep Attendance / Results in sync when a student's name changes."""
     new = f"{data['id']} - {data['name']}"
     like = like_escape(data["id"]) + " - %"
     conn.execute("UPDATE attendance SET student=? WHERE student LIKE ?" + ESC, (new, like))
@@ -142,7 +118,6 @@ def student_after_update(conn, data):
 
 
 def course_after_update(conn, data):
-    """Keep Results in sync when a course's name or class changes."""
     new = f"{data['id']} - {data['name']} ({data['class_name']})"
     for table in ("results", "enrollments", "timetable"):
         conn.execute(f"UPDATE {table} SET course=? WHERE course LIKE ?" + ESC,
@@ -156,7 +131,6 @@ def attendance_row_check(conn, data):
 
 
 def result_row_check(conn, data):
-    """A result must be for a course given to the student's own class."""
     sid = data["student"].split(" - ", 1)[0]
     cid = data["course"].split(" - ", 1)[0]
     s = conn.execute("SELECT class_name FROM students WHERE id=?", (sid,)).fetchone()
@@ -166,9 +140,7 @@ def result_row_check(conn, data):
                 "Choose a course from the student's own class.")
     return None
 
-
 def timetable_row_check(conn, data):
-    """A teacher, a class or a room cannot be in two places at the same time."""
     cid = data["course"].split(" - ", 1)[0]
     course = conn.execute("SELECT class_name, teacher FROM courses WHERE id=?",
                           (cid,)).fetchone()
@@ -185,7 +157,6 @@ def timetable_row_check(conn, data):
     return None
 
 def student_after_delete(conn, student_id):
-    """Remove a student's attendance and results when the student is deleted."""
     conn.execute("DELETE FROM attendance WHERE student LIKE ?" + ESC,
                  (like_escape(student_id) + " - %",))
     conn.execute("DELETE FROM results WHERE student LIKE ?" + ESC,
@@ -193,9 +164,7 @@ def student_after_delete(conn, student_id):
     conn.execute("DELETE FROM enrollments WHERE student LIKE ?" + ESC,
                  (like_escape(student_id) + " - %",))
 
-
 def course_after_delete(conn, course_id):
-    """Remove a course's results, enrollments and timetable slots with it."""
     for table in ("results", "enrollments", "timetable"):
         conn.execute(f"DELETE FROM {table} WHERE course LIKE ?" + ESC,
                      (like_escape(course_id) + " - %",))
@@ -286,7 +255,7 @@ MODULES = [
                   empty_msg="No courses are registered yet.\n"
                             "Please add a course in the Courses tab first."),
         ],
-        # a student can join a course only once
+        
         unique=[("id",), ("student", "course")],
         row_check=result_row_check,          # same class only
     ),
@@ -324,7 +293,7 @@ MODULES = [
             field("remark", "Remark", check="text", hint="Optional", width=180,
                   required=False),
         ],
-        # one attendance record per student per day
+      
         unique=[("id",), ("student", "date")],
         row_check=attendance_row_check,
     ),
@@ -347,7 +316,6 @@ MODULES = [
             field("grade", "Grade", "combo", "choice", values=LETTER_GRADES,
                   width=60, search=False),
         ],
-        # one result per student per course per term
         unique=[("id",), ("student", "course", "term")],
         auto_grade=True,
         row_check=result_row_check,
@@ -438,7 +406,6 @@ class Panel(ctk.CTkFrame):
                       ).grid(row=1, column=1, padx=6, pady=6)
 
     def _auto_grade(self, _event=None):
-        """Fill the Grade combo from the Score entry (0-100)."""
         raw = self.widgets["score"].get().strip()
         if re.fullmatch(r"[0-9]+", raw) and 0 <= int(raw) <= 100:
             self.widgets["grade"].set(letter_grade(int(raw)))
