@@ -9,40 +9,6 @@ Modules (tabs):  Students | Teachers | Staff | Courses | Enrollment | Timetable 
 Widgets used : Entry, ComboBox, Buttons, Treeview, Frames + Grid layout
 Database     : local SQLite file (school_system.db) so records persist.
 
-Validation   : required fields, duplicate prevention, success messages,
-               delete confirmation (single / multiple / all),
-               "no record found" message for searches.
-
-Added in this version
----------------------
-* Attendance module  (student, date, status, remark) - one record per student/day
-* Results module     (student, course, term, score, auto grade)
-* Dashboard tab      (counts, attendance rate, average score, top students)
-* Export current table to CSV
-* Click a column heading to sort (ascending / descending)
-* Optional fields (remark) + date validation
-* Friendly handling of SQLite IntegrityError (no crash on constraint clash)
-* Cascade cleanup: deleting a student/course removes their attendance/results
-* Clearer message when the user tries to change a primary key
-
-Added in revision 3
--------------------
-* Login screen (first run creates the admin account; passwords are salted + hashed)
-* Change-password dialog
-* Enrollment module  (which student takes which course; same class only)
-* Timetable module   (course, day, period, room; blocks teacher / class / room clashes)
-
-Added in revision 2
--------------------
-* Staff module        (principal, secretary, librarian, guard ... = other employees)
-* Fix: renaming a student/course now updates their attendance/results rows
-  (before, the old name stayed behind and the record could no longer be edited)
-* Fix: Results grade always matches the score (it can no longer be set by hand)
-* Fix: Dashboard layout row weight, and unsafe LIKE join on IDs containing "_"
-* Result must be for a course of the student's own class
-* Attendance cannot be recorded for a future date
-* Database backup button and per-student report card export (CSV)
-
 Run          : python school_management_system.py
 Install      : pip install customtkinter
 """
@@ -64,17 +30,17 @@ ctk.set_default_color_theme("blue")
 DB_PATH = Path(__file__).with_name("school_system.db")
 
 # ----------------------------------------------------------------- colours
-PRIMARY = "#1f4e79"
-PRIMARY_HOVER = "#2a6099"
-GREEN, GREEN_HOVER = "#2e8b57", "#226b43"
-RED, RED_HOVER = "#c0392b", "#992d22"
-GRAY, GRAY_HOVER = "gray50", "gray35"
+PRIMARY = "Dark Blue"
+PRIMARY_HOVER = "Blue"
+GREEN, GREEN_HOVER = "Sea Green", "Dark Green"
+RED, RED_HOVER = "Red", "Dark Red"
+GRAY, GRAY_HOVER = "Gray", "Dark Gray"
 
 # ---------------------------------------------------------- dropdown data
 GRADES = [f"Grade {i}" for i in range(1, 13)]
 GENDERS = ["Male", "Female"]
 SUBJECTS = ["Mathematics", "English", "Amharic", "Physics", "Chemistry",
-            "Biology", "History", "Geography", "Civics", "Computer Science",
+            "Biology", "History", "Geography", "Civics",
             "Physical Education", "Art"]
 QUALIFICATIONS = ["Diploma", "Bachelor's Degree", "Master's Degree", "PhD"]
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
