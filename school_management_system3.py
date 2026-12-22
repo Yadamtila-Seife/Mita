@@ -24,19 +24,16 @@ import customtkinter as ctk
 from tkinter import ttk, messagebox, filedialog
 
 ctk.set_appearance_mode("light")
-ctk.set_default_color_theme("blue")
+ctk.set_default_color_theme("green")
 
-# The database is kept next to this script, wherever it is run from.
 DB_PATH = Path(__file__).with_name("school_system.db")
 
-# ----------------------------------------------------------------- colours
 PRIMARY = "Dark Blue"
 PRIMARY_HOVER = "Blue"
 GREEN, GREEN_HOVER = "Sea Green", "Dark Green"
 RED, RED_HOVER = "Red", "Dark Red"
 GRAY, GRAY_HOVER = "Gray", "Dark Gray"
 
-# ---------------------------------------------------------- dropdown data
 GRADES = [f"Grade {i}" for i in range(1, 13)]
 GENDERS = ["Male", "Female"]
 SUBJECTS = ["Mathematics", "English", "Amharic", "Physics", "Chemistry",
@@ -52,7 +49,7 @@ ATTENDANCE_STATUS = ["Present", "Absent", "Late"]
 TERMS = ["Term 1", "Term 2"]
 LETTER_GRADES = ["A", "B", "C", "D", "F"]
 
-ESC = " ESCAPE '\\'"          # used with LIKE so % and _ are treated literally
+ESC = " ESCAPE '\\'"
 
 
 def like_escape(text):
@@ -85,19 +82,15 @@ def letter_grade(score):
         return "D"
     return "F"
 
-
-# ------------------------------------------------------------- passwords
 def hash_password(password, salt=None):
     """Return (salt_hex, hash_hex) using PBKDF2-SHA256 (never store plain text)."""
     salt = salt or os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 200_000)
     return salt.hex(), digest.hex()
 
-
 def verify_password(password, salt_hex, hash_hex):
     _, digest = hash_password(password, bytes.fromhex(salt_hex))
     return hmac.compare_digest(digest, hash_hex)
-
 
 def ensure_users_table(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS users ("
@@ -105,26 +98,21 @@ def ensure_users_table(conn):
                  "salt TEXT NOT NULL, pw_hash TEXT NOT NULL)")
     conn.commit()
 
-
-# ---------------------------------------------------- cross-table helpers
 def teacher_choices(conn):
     """Teachers shown in the Courses ComboBox, e.g. 'T001 - Abebe Kebede'."""
     rows = conn.execute("SELECT id, name FROM teachers ORDER BY id").fetchall()
     return [f"{i} - {n}" for i, n in rows]
-
 
 def student_choices(conn):
     """Students shown in the Attendance / Results ComboBoxes."""
     rows = conn.execute("SELECT id, name FROM students ORDER BY id").fetchall()
     return [f"{i} - {n}" for i, n in rows]
 
-
 def course_choices(conn):
     """Courses shown in the Results ComboBox, e.g. 'C001 - Mathematics (Grade 9)'."""
     rows = conn.execute(
         "SELECT id, name, class_name FROM courses ORDER BY id").fetchall()
     return [f"{i} - {n} ({c})" for i, n, c in rows]
-
 
 def teacher_delete_guard(conn, teacher_id):
     """A teacher who is assigned to courses cannot be deleted."""
@@ -162,7 +150,6 @@ def course_after_update(conn, data):
 
 
 def attendance_row_check(conn, data):
-    """Attendance cannot be recorded for a date in the future."""
     if data["date"] > datetime.now().strftime("%Y-%m-%d"):
         return "Attendance cannot be recorded for a future date."
     return None
@@ -197,7 +184,6 @@ def timetable_row_check(conn, data):
         return f"{course[0]} already has a lesson in that period."
     return None
 
-
 def student_after_delete(conn, student_id):
     """Remove a student's attendance and results when the student is deleted."""
     conn.execute("DELETE FROM attendance WHERE student LIKE ?" + ESC,
@@ -214,8 +200,6 @@ def course_after_delete(conn, course_id):
         conn.execute(f"DELETE FROM {table} WHERE course LIKE ?" + ESC,
                      (like_escape(course_id) + " - %",))
 
-
-# ------------------------------------------------------- module settings
 MODULES = [
     dict(
         tab="Students", table="students", noun="student",
@@ -369,11 +353,6 @@ MODULES = [
         row_check=result_row_check,
     ),
 ]
-
-
-# =====================================================================
-#  One reusable panel = form (left) + search bar, table and footer (right)
-# =====================================================================
 class Panel(ctk.CTkFrame):
     def __init__(self, master, conn, cfg):
         super().__init__(master, fg_color="transparent")
@@ -400,7 +379,6 @@ class Panel(ctk.CTkFrame):
         self.build_table()
         self.load_records()
 
-    # ---------------------------------------------------------- database
     def create_table(self):
         cols = []
         for i, f in enumerate(self.fields):
@@ -421,7 +399,6 @@ class Panel(ctk.CTkFrame):
     def count(self):
         return self.conn.execute(f'SELECT COUNT(*) FROM "{self.table}"').fetchone()[0]
 
-    # ---------------------------------------------------------------- UI
     def build_form(self):
         form = ctk.CTkFrame(self, corner_radius=12)
         form.grid(row=0, column=0, sticky="ns", padx=(0, 8), pady=5)
@@ -443,11 +420,9 @@ class Panel(ctk.CTkFrame):
             w.grid(row=i, column=1, padx=(5, 15), pady=7)
             self.widgets[f["key"]] = w
 
-        # auto-fill the letter grade when the score changes
         if self.cfg.get("auto_grade"):
             self.widgets["score"].bind("<KeyRelease>", self._auto_grade)
 
-        # buttons (2 x 2 grid inside their own frame)
         btns = ctk.CTkFrame(form, fg_color="transparent")
         btns.grid(row=len(self.fields) + 1, column=0, columnspan=2, pady=15)
         ctk.CTkButton(btns, text="Register", width=110, command=self.add_record
@@ -474,7 +449,6 @@ class Panel(ctk.CTkFrame):
         right.grid_columnconfigure(0, weight=1)
         right.grid_rowconfigure(1, weight=1)
 
-        # ---- search bar
         bar = ctk.CTkFrame(right, fg_color="transparent")
         bar.grid(row=0, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
         bar.grid_columnconfigure(1, weight=1)
@@ -513,7 +487,6 @@ class Panel(ctk.CTkFrame):
         hsb.grid(row=2, column=0, sticky="ew", padx=(10, 0), pady=(2, 5))
         self.tree.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
 
-        # ---- footer
         foot = ctk.CTkFrame(right, fg_color="transparent")
         foot.grid(row=3, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 10))
         foot.grid_columnconfigure(0, weight=1)
@@ -526,7 +499,6 @@ class Panel(ctk.CTkFrame):
                       hover_color=RED_HOVER, command=self.delete_all
                       ).grid(row=0, column=2)
 
-    # ----------------------------------------------------------- helpers
     def choices(self, f):
         v = f["values"]
         return v(self.conn) if callable(v) else v
