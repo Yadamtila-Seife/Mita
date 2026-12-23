@@ -1,6 +1,6 @@
 # Our School Management System
 
-Hi! We're a group of five, and this is our project. Running a school means answering small questions all day. Who teaches Grade 9 Physics? Was this student here on Monday? How did they do in Term 1?
+We're assigned to school management system, and this is our project. Running a school means answering small questions all day. Who teaches Grade 9 Physics? Was this student here on Monday? How did they do in Term 1?
 
 We built our desktop app so those answers live in one place instead of in separate notebooks and spreadsheets. We wrote it in Python with CustomTkinter and SQLite, and your records stay on your own computer.
 
