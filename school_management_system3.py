@@ -47,11 +47,7 @@ def like_escape(text):
 def field(key, label, kind="entry", check="text", hint="", values=None,
           width=100, lo=None, hi=None, search=True, empty_msg=None,
           required=True):
-    """Describe one form field / table column.
-
-    kind  : "entry" (Entry widget) or "combo" (ComboBox widget)
-    check : validation rule -> id, name, text, int, phone, email, choice, date
-    """
+   
     return dict(key=key, label=label, kind=kind, check=check, hint=hint,
                 values=values, width=width, lo=lo, hi=hi, search=search,
                 empty_msg=empty_msg, required=required)
@@ -83,12 +79,10 @@ def ensure_users_table(conn):
     conn.commit()
 
 def teacher_choices(conn):
-    rows = conn.execute("SELECT id, name FROM teachers ORDER BY id").fetchall()
-    return [f"{i} - {n}" for i, n in rows]
+    return person_choices(conn, "teachers")
 
 def student_choices(conn):
-    rows = conn.execute("SELECT id, name FROM students ORDER BY id").fetchall()
-    return [f"{i} - {n}" for i, n in rows]
+    return person_choices(conn, "students")
 
 def course_choices(conn):
     rows = conn.execute(
@@ -131,8 +125,8 @@ def attendance_row_check(conn, data):
 
 
 def result_row_check(conn, data):
-    sid = data["student"].split(" - ", 1)[0]
-    cid = data["course"].split(" - ", 1)[0]
+    sid = selection_id(data["student"])
+    cid = selection_id(data["course"])
     s = conn.execute("SELECT class_name FROM students WHERE id=?", (sid,)).fetchone()
     c = conn.execute("SELECT class_name FROM courses WHERE id=?", (cid,)).fetchone()
     if s and c and s[0] != c[0]:
@@ -141,7 +135,7 @@ def result_row_check(conn, data):
     return None
 
 def timetable_row_check(conn, data):
-    cid = data["course"].split(" - ", 1)[0]
+    cid = selection_id(data["course"])
     course = conn.execute("SELECT class_name, teacher FROM courses WHERE id=?",
                           (cid,)).fetchone()
     if not course:
@@ -236,7 +230,6 @@ MODULES = [
             field("periods", "Periods / Week", check="int", hint="1 - 10",
                   lo=1, hi=10, width=110),
         ],
-        # the same course name cannot be registered twice for the same class
         unique=[("id",), ("name", "class_name")],
         on_update=course_after_update,
         on_delete=course_after_delete,
@@ -274,7 +267,6 @@ MODULES = [
                   search=False),
             field("room", "Room", check="text", hint="e.g. Room 12", width=100),
         ],
-        # two lessons cannot use the same room at the same time
         unique=[("id",), ("day", "period", "room")],
         row_check=timetable_row_check,
     ),
@@ -361,8 +353,7 @@ class Panel(ctk.CTkFrame):
         self.conn.commit()
 
     def select_sql(self):
-        return ("SELECT " + ", ".join(f'"{k}"' for k in self.keys) +
-                f' FROM "{self.table}"')
+        return f'SELECT {quoted_columns(self.keys)} FROM "{self.table}"'
 
     def count(self):
         return self.conn.execute(f'SELECT COUNT(*) FROM "{self.table}"').fetchone()[0]
@@ -435,7 +426,6 @@ class Panel(ctk.CTkFrame):
                       hover_color=GRAY_HOVER, command=self.show_all
                       ).grid(row=0, column=3)
 
-        # ---- Treeview with both scrollbars
         self.tree = ttk.Treeview(right, columns=self.keys, show="headings",
                                  selectmode="extended")
         for f in self.fields:
@@ -488,7 +478,6 @@ class Panel(ctk.CTkFrame):
             elif f["check"] == "id":
                 value = value.upper()
             data[f["key"]] = value
-        # the letter grade is always derived from the score, never typed by hand
         if self.cfg.get("auto_grade") and re.fullmatch(r"[0-9]+", data["score"]) \
                 and 0 <= int(data["score"]) <= 100:
             data["grade"] = letter_grade(int(data["score"]))
@@ -499,7 +488,6 @@ class Panel(ctk.CTkFrame):
                      for f in self.fields)
 
     def check_field(self, f, v):
-        """Return an error message for one field, or None if it is valid."""
         label, rule = f["label"], f["check"]
         if rule == "id" and not re.fullmatch(r"[A-Za-z0-9_-]{1,20}", v):
             return f"{label} may contain only letters, digits, '-' or '_' (max 20, no spaces)."
@@ -524,12 +512,10 @@ class Panel(ctk.CTkFrame):
         return None
 
     def validate(self, data):
-        # a dependent list (e.g. teachers) that is still empty
         for f in self.fields:
             if f["empty_msg"] and not self.choices(f):
                 messagebox.showwarning("Nothing to Select", f["empty_msg"])
                 return False
-        # prevent registration when required fields are empty
         missing = [f["label"] for f in self.fields
                    if f["required"] and not data[f["key"]]]
         if missing:
@@ -538,13 +524,13 @@ class Panel(ctk.CTkFrame):
                 "Please fill in all required fields:\n" + ", ".join(missing))
             return False
         for f in self.fields:
-            if not data[f["key"]]:          # optional field left empty
+            if not data[f["key"]]:
                 continue
             error = self.check_field(f, data[f["key"]])
             if error:
                 messagebox.showwarning(f"Invalid {f['label']}", error)
                 return False
-        row_check = self.cfg.get("row_check")        # rules that span fields
+        row_check = self.cfg.get("row_check")        
         if row_check:
             message = row_check(self.conn, data)
             if message:
@@ -553,7 +539,6 @@ class Panel(ctk.CTkFrame):
         return True
 
     def find_duplicate(self, data, exclude_pk=None):
-        """Return a message if the record duplicates an existing one."""
         for group in self.cfg["unique"]:
             cond = " AND ".join(f'lower(CAST("{k}" AS TEXT)) = ?' for k in group)
             params = [data[k].lower() for k in group]
@@ -597,7 +582,6 @@ class Panel(ctk.CTkFrame):
             if filtered else f"Total {label.lower()}: {total}")
 
     def sort_by(self, key):
-        """Sort the currently displayed rows by a column (toggle asc/desc)."""
         if self.sort_key == key:
             self.sort_desc = not self.sort_desc
         else:
@@ -615,7 +599,6 @@ class Panel(ctk.CTkFrame):
         self.load_records(rows)
 
     def export_csv(self):
-        """Save the currently displayed rows to a CSV file."""
         if not self.current_rows:
             messagebox.showinfo("Export", "There is nothing to export.")
             return
@@ -639,8 +622,6 @@ class Panel(ctk.CTkFrame):
         sel = self.tree.selection()
         if len(sel) != 1:
             return
-        # read from the database (not the Treeview) so values like
-        # phone numbers keep their leading zeros
         row = self.conn.execute(
             self.select_sql() + f' WHERE "{self.pk}"=?', (sel[0],)).fetchone()
         if row is None:
@@ -653,13 +634,12 @@ class Panel(ctk.CTkFrame):
             else:
                 w.insert(0, str(value))
 
-    # -------------------------------------------------------- operations
     def add_record(self):
         data = self.get_form()
         if not self.validate(data):
             return
         duplicate = self.find_duplicate(data)
-        if duplicate:                                   # prevent duplicate data
+        if duplicate:
             messagebox.showerror("Duplicate", duplicate)
             return
         marks = ", ".join("?" * len(self.keys))
@@ -721,7 +701,6 @@ class Panel(ctk.CTkFrame):
                             f"{self.noun.capitalize()} updated successfully!")
 
     def blocked_by_guard(self, pk_values):
-        """True (after showing a message) if a record may not be deleted."""
         guard = self.cfg.get("delete_guard")
         if guard:
             for pk in pk_values:
@@ -798,10 +777,6 @@ class Panel(ctk.CTkFrame):
         self.c_search.set("All")
         self.load_records()
 
-
-# =====================================================================
-#  Dashboard tab
-# =====================================================================
 class Dashboard(ctk.CTkFrame):
     def __init__(self, master, conn):
         super().__init__(master, fg_color="transparent")
@@ -840,7 +815,6 @@ class Dashboard(ctk.CTkFrame):
             self.top_tree.column(col, width=w, anchor="w")
         self.top_tree.pack(fill="both", expand=True, padx=14, pady=(0, 8))
 
-        # report card export
         rep_bar = ctk.CTkFrame(top, fg_color="transparent")
         rep_bar.pack(fill="x", padx=14, pady=(0, 12))
         ctk.CTkLabel(rep_bar, text="Report card:").pack(side="left")
@@ -879,7 +853,6 @@ class Dashboard(ctk.CTkFrame):
         self.c_report.configure(values=student_choices(self.conn))
 
     def export_report(self):
-        """Write one student's details, results and attendance summary to CSV."""
         choice = self.c_report.get()
         if not choice:
             messagebox.showwarning("Report Card", "Choose a student first.")
@@ -924,10 +897,6 @@ class Dashboard(ctk.CTkFrame):
             return
         messagebox.showinfo("Report Card", f"Saved to:\n{path}")
 
-
-# =====================================================================
-#  Login / first-run setup
-# =====================================================================
 class LoginWindow(ctk.CTk):
     MAX_ATTEMPTS = 5
 
@@ -1038,10 +1007,6 @@ class ChangePasswordDialog(ctk.CTkToplevel):
         messagebox.showinfo("Change Password", "Password changed successfully.")
         self.destroy()
 
-
-# =====================================================================
-#  Main window
-# =====================================================================
 class SchoolApp(ctk.CTk):
     def __init__(self, username="admin"):
         super().__init__()
@@ -1107,7 +1072,6 @@ class SchoolApp(ctk.CTk):
                      ).grid(row=1, column=0, padx=22, pady=(0, 10), sticky="w")
 
     def backup_db(self):
-        """Copy the live database to a file the user chooses."""
         path = filedialog.asksaveasfilename(
             title="Backup database", defaultextension=".db",
             initialfile=f"school_backup_{datetime.now():%Y%m%d_%H%M}.db",
@@ -1125,7 +1089,6 @@ class SchoolApp(ctk.CTk):
         messagebox.showinfo("Backup", f"Database saved to:\n{path}")
 
     def refresh_all(self):
-        """Called when the user switches tab: reload lists and tables."""
         for panel in self.panels:
             panel.refresh_choices()
             panel.load_records()
@@ -1135,7 +1098,6 @@ class SchoolApp(ctk.CTk):
         self.conn.close()
         self.destroy()
 
-
 def main():
     conn = sqlite3.connect(DB_PATH)
     ensure_users_table(conn)
@@ -1144,9 +1106,8 @@ def main():
     login.mainloop()
     ok, username = login.ok, login.username
     conn.close()
-    if ok:                                   # only open the app after a good login
+    if ok:
         SchoolApp(username).mainloop()
-
 
 if __name__ == "__main__":
     main()
