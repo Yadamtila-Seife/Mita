@@ -77,6 +77,18 @@ def ensure_users_table(conn):
                  "username TEXT PRIMARY KEY NOT NULL, "
                  "salt TEXT NOT NULL, pw_hash TEXT NOT NULL)")
     conn.commit()
+def person_choices(conn, table):
+    rows = conn.execute(
+        f"SELECT id, name FROM {table} ORDER BY id"
+    ).fetchall()
+    return [f"{identifier} - {name}" for identifier, name in rows]
+
+def selection_id(selection):
+    return selection.partition(" - ")[0]
+
+
+def quoted_columns(keys):
+    return ", ".join(f'"{key}"' for key in keys)            
 
 def teacher_choices(conn):
     return person_choices(conn, "teachers")
