@@ -88,12 +88,12 @@ Keep the database file safe. Use the application's **Backup Database** button to
 
 ## Project Structure
 
-``text
+```text
 School-Management-System/
 ├── school_management_system3.py
 ├── school_system.db               
 └── README.md                    
-``
+```
 
 The database file may not exist until the application is launched for the first time.
 
