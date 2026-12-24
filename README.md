@@ -1,4 +1,4 @@
-# Our School Management System
+#  School Management System
 
 We're assigned to school management system, and this is our project. Running a school means answering small questions all day. Who teaches Grade 9 Physics? Was this student here on Monday? How did they do in Term 1?
 
