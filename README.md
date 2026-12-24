@@ -1,4 +1,4 @@
-Desktop school management system built with Python, CustomTkinter and SQLite.
+##Desktop school management system built with Python, CustomTkinter and SQLite.##
 
 A desktop-based **School Management System** built with Python. The application provides a graphical interface for managing school records, monitoring attendance and academic performance, and exporting reports. It uses **CustomTkinter** for the interface and **SQLite** for local data storage.
 
