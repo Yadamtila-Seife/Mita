@@ -1,108 +1,94 @@
-##Desktop school management system built with Python, CustomTkinter and SQLite.##
+# Our School Management System
 
-A desktop-based **School Management System** built with Python. The application provides a graphical interface for managing school records, monitoring attendance and academic performance, and exporting reports. It uses **CustomTkinter** for the interface and **SQLite** for local data storage.
+Hi! We're a group of five, and this is our project. Running a school means answering small questions all day. Who teaches Grade 9 Physics? Was this student here on Monday? How did they do in Term 1?
 
-## Features
+We built our desktop app so those answers live in one place instead of in separate notebooks and spreadsheets. We wrote it in Python with CustomTkinter and SQLite, and your records stay on your own computer.
 
-- **Administrator login**
-  - Create an administrator account on the first launch.
-  - Sign in on later launches.
-  - Change the administrator password.
-  - Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes.
+## Our features
 
-- **Student management**
-  - Register, view, search, update, and delete student records.
-  - Store student ID, name, gender, age, class, phone number, and email.
+| Tab | What it's for |
+|---|---|
+| **Students** | Keep each student's ID, name, gender, age, class (Grade 1–12), phone and email |
+| **Teachers** | Record each teacher's subject, qualification and contact details |
+| **Staff** | Manage other employees, such as the principal, librarian or nurse |
+| **Courses** | Create courses for a grade, assign a teacher and set the periods per week |
+| **Enrollment** | Sign students up for courses |
+| **Timetable** | Plan lessons by day (Monday–Friday), period (1–8) and room |
+| **Attendance** | Mark students Present, Absent or Late |
+| **Results** | Enter scores for Term 1 and Term 2 |
+| **Dashboard** | See totals, attendance rate, average score and the top five students |
 
-- **Teacher management**
-  - Manage teacher details, including subject and qualification.
+In the record tabs we let you add, edit, delete, search and sort, and export what's on screen to a CSV file. From the Dashboard, you can also save a report card for any student.
 
-- **Staff management**
-  - Manage other school employees and their roles.
+## How we suggest you start
 
-- **Course management**
-  - Create and manage courses, assign teachers, and associate courses with grades/classes.
+Some records depend on others, so we recommend this order:
 
-- **Enrollment management**
-  - Register students in courses.
+1. **Add a teacher** (for example, ID `T001`).
+2. **Create a course** and assign that teacher to it.
+3. **Register a student** in the same grade as the course.
+4. **Enroll** the student in the course.
+5. Now you can **schedule lessons, take attendance and enter scores**.
 
-- **Timetable management**
-  - Schedule courses by weekday, period, and room.
-  - Check for timetable conflicts involving teachers and classes.
+Open the **Dashboard** to see it all add up.
 
-- **Attendance management**
-  - Record student attendance as Present, Absent, or Late.
-  - Prevent attendance records from being entered for future dates.
+## How we help you avoid mistakes
 
-- **Results management**
-  - Record student scores for courses and terms.
-  - Automatically assign letter grades based on scores:
-    - 90–100: A
-    - 80–89: B
-    - 70–79: C
-    - 60–69: D
-    - Below 60: F
-  - Check that a student's course belongs to the student's class.
+- We don't let a teacher or class have two lessons in the same period, or a room be double-booked.
+- We only let students be enrolled in, or given results for, courses from their own grade.
+- We block attendance for a future date, or twice for the same student on one day.
+- We won't delete a teacher who still has courses until those courses are reassigned or removed.
+- When you delete a student, we also remove their enrollments, attendance and results. When you delete a course, we remove its enrollments, results and timetable slots.
 
-- **Dashboard and reports**
-  - View totals for students, teachers, staff, courses, and attendance records.
-  - View the attendance rate and average score.
-  - See the top students by average score.
-  - Export an individual student's report card as a CSV file.
+## Our grading
 
-- **Search, sorting, and export**
-  - Search records and sort table columns.
-  - Export records from management tables to CSV files.
+We fill in the letter grade automatically from the score.
 
-- **Database backup**
-  - Create a backup of the SQLite database from the application.
+| Score | 90–100 | 80–89 | 70–79 | 60–69 | Below 60 |
+|---|---|---|---|---|---|
+| **Grade** | A | B | C | D | F |
 
-## Technologies Used
+On the Dashboard, we count students marked Late as having attended.
 
-- **Python 3**
-- **CustomTkinter** – graphical user interface
-- **Tkinter / ttk** – dialogs and data tables
-- **SQLite3** – database storage
-- **CSV** – exporting records and report cards
-- **hashlib and hmac** – password hashing and verification
+## Try it yourself
 
-## Requirements
+We built this project in **Visual Studio**. SQLite comes with Python (`sqlite3`), so the only extra package you need is CustomTkinter.
 
-- Python 3 installed on your computer.
-- The `customtkinter` Python package.
-- Tkinter, which is normally included with standard Python installations.
+1. In the Visual Studio Installer, add the **Python development** workload.
+2. Download our project, then in Visual Studio choose **Open a local folder** and select it.
+3. Open the **Python Environments** window, pick your Python 3 environment and install `customtkinter`.
+4. Open `school_management_system3.py` and run it.
 
-## Installation and Running
+Prefer a terminal? Run these in the project folder:
 
-1. Develop this project.
-2. Open a terminal in the project folder.
-3. Install the required third-party package:
-4. Run the application
-5. On the first launch, create an administrator username and password. On later launches, sign in with that account.
-
-## Database
-
-The application automatically creates a SQLite database named `school_system.db` in the same folder as the Python program. The database stores administrator account information and school records.
-
-Keep the database file safe. Use the application's **Backup Database** button to create a backup before moving the project or making major changes.
-
-## Project Structure
-
-```text
-School-Management-System/
-├── school_management_system3.py
-├── school_system.db               
-└── README.md                    
+```
+python -m pip install customtkinter
+python school_management_system3.py
 ```
 
-The database file may not exist until the application is launched for the first time.
+The first time you run it, we'll ask you to create an administrator account (username of at least 3 characters, password of at least 6). After that, just sign in. We close the app after 5 failed attempts.
 
-## Project Group Members
+## Our database
 
-The group members are listed in the order provided:
+We save everything in `school_system.db`, next to the program file. The app creates it on first launch. Use **Backup Database** before moving the project or making big changes, and don't rename or delete the file while the app is running.
 
-1. **Yadamtila Seife 1732/18**
-2. **Merjan Meymun 1120/18**
-3. **Natnael Abera 1282/18**
-4. **Tamni Tesfaye 1592/18**
-5. **Yidnekachew Habte 1767/18**
+We never store passwords as plain text. We save them as salted PBKDF2-HMAC-SHA256 hashes.
+
+## Our project files
+
+```
+School-Management-System/
+├── school_management_system3.py
+├── school_system.db        (created on first run)
+└── README.md
+```
+
+## Our team
+
+| Name | ID |
+|---|---|
+| Yadamtila Seife | 1732/18 |
+| Merjan Meymun | 1120/18 |
+| Natnael Abera | 1282/18 |
+| Tamni Tesfaye | 1592/18 |
+| Yidnekachew Habte | 1767/18 |
