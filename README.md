@@ -74,7 +74,7 @@ A desktop-based **School Management System** built with Python. The application 
 
 ## Installation and Running
 
-1. Download or clone this project.
+1. Develop this project.
 2. Open a terminal in the project folder.
 3. Install the required third-party package:
 
