@@ -88,12 +88,12 @@ Keep the database file safe. Use the application's **Backup Database** button to
 
 ## Project Structure
 
-`text
+``text
 School-Management-System/
 ├── school_management_system3.py
 ├── school_system.db               
 └── README.md                    
-`
+``
 
 The database file may not exist until the application is launched for the first time.
 
@@ -106,9 +106,3 @@ The group members are listed in the order provided:
 3. **Natnael Abera 1282/18**
 4. **Tamni Tesfaye 1592/18**
 5. **Yidnekachew Habte 1767/18**
-
-## Notes
-
-- This is a local desktop application; its SQLite database is stored on the computer where it runs.
-- Do not delete or rename school_system.db while the application is using it.
-- Exported CSV files can be opened with spreadsheet applications such as Microsoft Excel or LibreOffice Calc.
