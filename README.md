@@ -75,18 +75,12 @@ Grades
 
 Letter grades are worked out from the score, so they always match.
 
-Score
-90–100,
-80–89,
-70–79,
-60–69,
-Below 60
-Grade
-A,
-B,
-C,
-D,
-F
+Score    Grades
+90–100     A
+80–89      B
+70–79      C
+60–69      D
+Below 60   F
 
 Report cards
 
