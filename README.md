@@ -80,8 +80,6 @@ A desktop-based **School Management System** built with Python. The application 
 4. Run the application
 5. On the first launch, create an administrator username and password. On later launches, sign in with that account.
 
-> If your Python command is `py` on Windows, you can use `py -m pip install customtkinter` and `py school_management_system3.py` instead.
-
 ## Database
 
 The application automatically creates a SQLite database named `school_system.db` in the same folder as the Python program. The database stores administrator account information and school records.
@@ -90,12 +88,12 @@ Keep the database file safe. Use the application's **Backup Database** button to
 
 ## Project Structure
 
-```text
+`text
 School-Management-System/
 ├── school_management_system3.py
 ├── school_system.db               
 └── README.md                    
-```
+`
 
 The database file may not exist until the application is launched for the first time.
 
@@ -112,5 +110,5 @@ The group members are listed in the order provided:
 ## Notes
 
 - This is a local desktop application; its SQLite database is stored on the computer where it runs.
-- Do not delete or rename `school_system.db` while the application is using it.
+- Do not delete or rename school_system.db while the application is using it.
 - Exported CSV files can be opened with spreadsheet applications such as Microsoft Excel or LibreOffice Calc.
