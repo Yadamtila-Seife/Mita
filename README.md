@@ -92,9 +92,9 @@ Keep the database file safe. Use the application's **Backup Database** button to
 
 ```text
 School-Management-System/
-├── school_management_system3.py   # Main Python application
-├── school_system.db               # Created automatically when the app runs
-└── README.md                      # Project documentation
+├── school_management_system3.py
+├── school_system.db               
+└── README.md                    
 ```
 
 The database file may not exist until the application is launched for the first time.
