@@ -1,124 +1,116 @@
-School Management System
+Desktop school management system built with Python, CustomTkinter and SQLite.
 
-A desktop app for keeping a school's records in one place. We built it with Python, CustomTkinter and SQLite, so it runs on your own computer with no server to set up.
+A desktop-based **School Management System** built with Python. The application provides a graphical interface for managing school records, monitoring attendance and academic performance, and exporting reports. It uses **CustomTkinter** for the interface and **SQLite** for local data storage.
 
-Contents
+## Features
 
-• What you can do with it
-• Running it
-• How to use it
-• Rules the app enforces
-• How we put it together
-• What it doesn't do yet
-• Group members
+- **Administrator login**
+  - Create an administrator account on the first launch.
+  - Sign in on later launches.
+  - Change the administrator password.
+  - Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes.
 
-What you can do with it
+- **Student management**
+  - Register, view, search, update, and delete student records.
+  - Store student ID, name, gender, age, class, phone number, and email.
 
-Each job has its own tab:
+- **Teacher management**
+  - Manage teacher details, including subject and qualification.
 
-Tab
-What we use it for
-Students
-Name, gender, age, grade (1–12), phone and email
-Teachers
-Subject, qualification and contact details
-Staff
-Other employees, such as the principal, librarian or nurse
-Courses
-Course name, grade, teacher and periods per week
-Enrollment
-Which student takes which course
-Timetable
-Day (Monday–Friday), period (1–8) and room
-Attendance
-Present, Absent or Late, with an optional remark
-Results
-Scores for Term 1 and Term 2
-Dashboard
-Totals, attendance rate, average score and top 5 students
+- **Staff management**
+  - Manage other school employees and their roles.
 
-You can also export tables and report cards to CSV, back up the database and change your password.
+- **Course management**
+  - Create and manage courses, assign teachers, and associate courses with grades/classes.
 
-Running it
+- **Enrollment management**
+  - Register students in courses.
 
-You need Python 3.
+- **Timetable management**
+  - Schedule courses by weekday, period, and room.
+  - Check for timetable conflicts involving teachers and classes.
 
-1. Download or clone this repository.
-2. Install the one extra library: pip install customtkinter
-3. Start the app: python school_management_system.py
+- **Attendance management**
+  - Record student attendance as Present, Absent, or Late.
+  - Prevent attendance records from being entered for future dates.
 
-On some Linux systems Tkinter is installed separately (sudo apt install python3-tk).
+- **Results management**
+  - Record student scores for courses and terms.
+  - Automatically assign letter grades based on scores:
+    - 90–100: A
+    - 80–89: B
+    - 70–79: C
+    - 60–69: D
+    - Below 60: F
+  - Check that a student's course belongs to the student's class.
 
-The first time you open it, you create an admin account (username of 3+ characters, password of 6+). After that you just sign in. The database file, school_system.db, is created next to the script.
+- **Dashboard and reports**
+  - View totals for students, teachers, staff, courses, and attendance records.
+  - View the attendance rate and average score.
+  - See the top students by average score.
+  - Export an individual student's report card as a CSV file.
 
-How to use it
+- **Search, sorting, and export**
+  - Search records and sort table columns.
+  - Export records from management tables to CSV files.
 
-Where to start
+- **Database backup**
+  - Create a backup of the SQLite database from the application.
 
-Some records depend on others, so this order works best:
+## Technologies Used
 
-1. Add teachers
-2. Add courses and give each one a teacher
-3. Add students
-4. Enroll them, then set up the timetable, attendance and results
+- **Python 3**
+- **CustomTkinter** – graphical user interface
+- **Tkinter / ttk** – dialogs and data tables
+- **SQLite3** – database storage
+- **CSV** – exporting records and report cards
+- **hashlib and hmac** – password hashing and verification
 
-Working with records
+## Requirements
 
-• Add: fill in the form and click Register.
-• Edit: click a row, change the details and click Update. IDs can't be changed.
-• Delete: select one or more rows and click Delete. There's also Delete All Records, and both ask you to confirm.
-• Search: search all searchable columns or pick one. Show All brings everything back.
-• Sort: click a column heading, and click again to reverse it.
-• Export: Export CSV saves the rows currently on screen.
+- Python 3 installed on your computer.
+- The `customtkinter` Python package.
+- Tkinter, which is normally included with standard Python installations.
 
-Grades
+## Installation and Running
 
-Letter grades are worked out from the score, so they always match.
+1. Develop this project.
+2. Open a terminal in the project folder.
+3. Install the required third-party package:
+4. Run the application
+5. On the first launch, create an administrator username and password. On later launches, sign in with that account.
 
-Score    Grades
-90–100     A
-80–89      B
-70–79      C
-60–69      D
-Below 60   F
+> If your Python command is `py` on Windows, you can use `py -m pip install customtkinter` and `py school_management_system3.py` instead.
 
-Report cards
+## Database
 
-On the Dashboard, choose a student and click Export Report Card (CSV). It includes their details, results, average and attendance summary.
+The application automatically creates a SQLite database named `school_system.db` in the same folder as the Python program. The database stores administrator account information and school records.
 
-Rules the app enforces
+Keep the database file safe. Use the application's **Backup Database** button to create a backup before moving the project or making major changes.
 
-We didn't want bad data slipping in, so:
+## Project Structure
 
-• Required fields can't be left empty
-• Emails, phone numbers, dates, ages and scores are checked before saving
-• IDs and emails can't be duplicated within a list
-• Students can only take courses from their own grade
-• A teacher, class or room can't be double-booked
-• Attendance can't be marked for a future date, and each student gets one entry per day
-• A teacher who still has courses can't be deleted
-• Deleting a student also removes their enrollments, attendance and results
-• Deleting a course also removes its enrollments, results and timetable slots
+```text
+School-Management-System/
+├── school_management_system3.py   # Main Python application
+├── school_system.db               # Created automatically when the app runs
+└── README.md                      # Project documentation
+```
 
-How we put it together
+The database file may not exist until the application is launched for the first time.
 
-• One reusable panel: the record tabs share the same form, search bar and table code. Each tab is described by a short list of fields.
-• SQLite storage: records stay saved after you close the app.
-• Names stay in sync: renaming a student, teacher or course updates the records linked to it.
-• Safer passwords: they are salted and hashed (PBKDF2-SHA256), never saved as plain text. The app closes after 5 failed sign-ins.
+## Project Group Members
 
-What it doesn't do yet
+The group members are listed in the order provided:
 
-• It runs on one computer and isn't shared over a network
-• There are no separate logins for teachers or students
-• The database isn't encrypted, so keep the file somewhere safe
-• You can back up the database, but there's no restore button
+1. **Yadamtila Seife 1732/18**
+2. **Merjan Meymun 1120/18**
+3. **Natnael Abera 1282/18**
+4. **Tamni Tesfaye 1592/18**
+5. **Yidnekachew Habte 1767/18**
 
-Group members
+## Notes
 
-Name               ID
-1.Yadamtila Seife-1732/18
-2.Merjan Meymun-1120/18
-3.Natnael Abera-1282/18
-4.Tamni Tesfaye-1592/18
-5.Yidnekachew Habte-1767/18
+- This is a local desktop application; its SQLite database is stored on the computer where it runs.
+- Do not delete or rename `school_system.db` while the application is using it.
+- Exported CSV files can be opened with spreadsheet applications such as Microsoft Excel or LibreOffice Calc.
